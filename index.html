@@ -39,7 +39,7 @@ body{
 }
 #splash.hide{opacity:0;pointer-events:none}
 .splash-logo-img{
-  width:72%;max-width:320px;
+  width:42%;max-width:180px;
   animation:pop .9s ease both;
 }
 .splash-sub{margin-top:10px;font-size:14px;color:var(--ink-soft);animation:fadeUp 1s .4s ease both}
@@ -223,6 +223,19 @@ header{
 }
 .card-greet{font-size:13.5px;color:var(--ink-soft);line-height:1.6;padding:0 2px}
 .card-sec{background:var(--green-soft);border-radius:12px;padding:11px 13px;margin-top:8px}
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#fff;border:1px solid #E2EDE4;border-radius:10px;
+  padding:8px 12px;margin-top:6px;
+}
+.item-row:first-of-type{margin-top:2px}
+.item-name{font-size:13px;font-weight:600;color:var(--ink)}
+.item-kcal{font-size:12.5px;font-weight:700;color:var(--green);white-space:nowrap;margin-left:10px}
+.item-total{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:8px;padding:8px 12px;border-top:2px dashed #CBDCCE;
+  font-size:13px;font-weight:800;color:var(--ink);
+}
 .sec-t{font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:5px}
 .sec-b{font-size:13.5px;line-height:1.65}
 .sec-ul{margin:0;padding-left:17px;font-size:13.5px;line-height:1.7}
@@ -461,23 +474,10 @@ setTimeout(()=>{
   updateTodayBar();
 }, 2200);
 
-/* 앱을 다시 열 때(백그라운드 복귀 포함)도 스플래시 짧게 표시 */
-let splashLock = false;
-function replaySplash(){
-  if(splashLock) return;
-  splashLock = true;
-  const sp = document.getElementById("splash");
-  sp.classList.remove("hide");
-  setTimeout(()=>{
-    sp.classList.add("hide");
-    splashLock = false;
-    updateTodayBar();
-  }, 1200);
-}
+/* 복귀 시 스플래시 없이 오늘 칼로리 바만 갱신 (날짜 넘김 대응) */
 document.addEventListener("visibilitychange", ()=>{
-  if(document.visibilityState === "visible") replaySplash();
+  if(document.visibilityState === "visible") updateTodayBar();
 });
-window.addEventListener("pageshow", e=>{ if(e.persisted) replaySplash(); });
 
 /* ── 질환 선택 ── */
 const condList = document.getElementById("condList");
@@ -752,14 +752,20 @@ ${condText()}
 {
  "is_food": true,
  "emoji": "음식에 어울리는 이모지 1개",
- "food_name": "음식 이름",
- "kcal": "약 700~800kcal (1인분 기준 범위. 물 등 0kcal이면 0kcal)",
+ "food_name": "음식 이름 (전체 메뉴명)",
+ "items": [{"name": "사진에 보이는 개별 음식·반찬 이름", "kcal": 420}, {"name": "쌈 채소", "kcal": 30}],
+ "kcal": 534,
  "light": "green | yellow | red 중 하나. 이 사용자의 건강 상태 기준으로 부담이 적으면 green, 보통이면 yellow, 주의가 필요하면 red",
  "greeting": "시간대(${slot})를 자연스럽게 언급하며 음식을 반갑게 알아보는 한 문장 (예: 점심으로 짜장면이네요! 인기 최고죠 😊)",
  "effect": "사용자의 건강 상태에 이 음식이 주는 영향을 2~3문장으로. 혈당·혈압 등 구체적 수치로 사용자 상태를 언급하지 말 것. '당뇨가 있으시니 ~' 정도로만. 훈계하지 말고 다정하게. 야식 시간대라면 늦은 시간 식사에 대한 부드러운 한마디 포함.",
  "tips": ["더 건강하게 먹는 팁 짧게", "2~3개"],
  "alternatives": ["다음에 시도해볼 대체 음식", "1~2개"]
 }
+
+칼로리 규칙 (매우 중요):
+- "items"에는 사진에서 보이는 개별 음식·반찬·음료를 각각 넣고, 각 항목의 kcal은 1인분 기준 대표값 정수 하나로 적으세요 (범위 표기 금지).
+- "kcal"은 반드시 items의 kcal을 모두 더한 합계 정수여야 합니다. 절대 다른 값이나 범위를 쓰지 마세요.
+- 물처럼 0kcal이면 kcal에 0을 넣으세요.
 
 음식이 아닌 사진이면: {"is_food": false, "message": "정중하게 음식 사진을 부탁하는 한 문장"}
 
@@ -819,12 +825,18 @@ function renderCard(t, slot){
     return escapeHTML(d.message || "음식 사진을 올려주시면 알려드릴게요! 😊");
   }
 
+  /* 칼로리 확정: items 합계 우선 (AI 실수 방어) */
+  let items = Array.isArray(d.items) ? d.items.filter(it=>it && it.name) : [];
+  items = items.map(it=>({name:String(it.name), kcal: parseKcal(it.kcal)}));
+  let total = items.length ? items.reduce((s,it)=>s+it.kcal,0) : parseKcal(d.kcal);
+  const kcalText = "약 " + total.toLocaleString() + "kcal";
+
   /* 기록 저장 */
   const now = new Date();
   const log = loadLog();
   log.push({
     ts: now.getTime(), d: todayStr(now), slot,
-    name: d.food_name || "", kcal: parseKcal(d.kcal),
+    name: d.food_name || "", kcal: total,
     light: ["green","yellow","red"].includes(d.light) ? d.light : ""
   });
   saveLog(log);
@@ -832,9 +844,11 @@ function renderCard(t, slot){
 
   const tips = (d.tips||[]).map(x=>`<li>${escapeHTML(x)}</li>`).join("");
   const alts = (d.alternatives||[]).map(x=>`<span class="alt-chip">${escapeHTML(x)}</span>`).join("");
+  const itemRows = items.map(it=>`<div class="item-row"><span class="item-name">${escapeHTML(it.name)}</span><span class="item-kcal">${it.kcal.toLocaleString()} kcal</span></div>`).join("");
   let h = `<div class="food-card">`;
-  h += `<div class="card-head"><span class="card-emo">${escapeHTML(d.emoji||"🍽️")}</span><div><div class="card-name">${escapeHTML(d.food_name||"")}</div><span class="card-kcal">${escapeHTML(d.kcal||"")}</span><span class="card-slot">${escapeHTML(slot)}</span></div></div>`;
+  h += `<div class="card-head"><span class="card-emo">${escapeHTML(d.emoji||"🍽️")}</span><div><div class="card-name">${escapeHTML(d.food_name||"")}</div><span class="card-kcal">${kcalText}</span><span class="card-slot">${escapeHTML(slot)}</span></div></div>`;
   if(d.greeting) h += `<div class="card-greet">${escapeHTML(d.greeting)}</div>`;
+  if(itemRows) h += `<div class="card-sec"><div class="sec-t">🍱 음식별 칼로리</div>${itemRows}<div class="item-total"><span>합계</span><span>${total.toLocaleString()} kcal</span></div></div>`;
   if(d.effect) h += `<div class="card-sec"><div class="sec-t">🩺 건강 영향</div><div class="sec-b">${escapeHTML(d.effect)}</div></div>`;
   if(tips) h += `<div class="card-sec"><div class="sec-t">💡 이렇게 드시면 좋아요</div><ul class="sec-ul">${tips}</ul></div>`;
   if(alts) h += `<div class="card-sec"><div class="sec-t">🥗 다음엔 이런 것도</div><div>${alts}</div></div>`;
