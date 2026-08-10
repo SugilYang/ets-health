@@ -50,24 +50,20 @@ body{
 
 /* ───── 헤더 ───── */
 header{
-  padding:12px 14px 8px;background:var(--bg);
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+  padding:12px 14px 10px;background:var(--bg);
+  display:flex;flex-direction:column;gap:9px;flex-shrink:0;
 }
-.h-left{display:flex;align-items:center;gap:8px;min-width:0}
-.h-logo{height:22px;flex-shrink:0}
-.h-title{font-family:'Gowun Dodum',sans-serif;font-size:16px;color:var(--green);min-width:0;white-space:nowrap}
-.h-title small{font-size:11px;color:var(--ink-soft);display:block;font-family:'Noto Sans KR',sans-serif;margin-top:2px;white-space:normal}
-.h-btns{display:flex;gap:5px;flex-shrink:0}
+.h-top{display:flex;align-items:center;gap:9px;min-width:0}
+.h-logo{height:24px;flex-shrink:0}
+.h-title{font-family:'Gowun Dodum',sans-serif;font-size:17px;color:var(--green);min-width:0;white-space:nowrap}
+.h-title small{font-size:11.5px;color:var(--ink-soft);display:block;font-family:'Noto Sans KR',sans-serif;margin-top:2px;white-space:normal}
+.h-btns{display:flex;gap:7px}
 .hbtn{
-  border:1.5px solid var(--green);background:#fff;color:var(--green);
-  font-size:11.5px;padding:6px 9px;border-radius:20px;cursor:pointer;font-weight:500;
+  flex:1;border:1.5px solid var(--green);background:#fff;color:var(--green);
+  font-size:12.5px;padding:9px 4px;border-radius:20px;cursor:pointer;font-weight:500;
   font-family:'Noto Sans KR',sans-serif;white-space:nowrap;
 }
-@media (max-width:374px){
-  .h-title{font-size:14px}
-  .h-logo{height:19px}
-  .hbtn{font-size:10.5px;padding:5px 7px}
-}
+.hbtn.fit{flex:0 0 auto;padding:9px 13px}
 
 /* ───── 오늘 칼로리 바 ───── */
 #todayBar{
@@ -114,6 +110,51 @@ header{
   font-family:'Noto Sans KR',sans-serif;
 }
 #btnStart:disabled{background:#C9C2B6}
+
+/* ───── 사용법 안내 ───── */
+#guide{
+  position:fixed;inset:0;z-index:70;background:var(--bg);
+  max-width:520px;margin:0 auto;
+  display:none;flex-direction:column;padding:22px 18px 26px;overflow-y:auto;
+}
+#guide.show{display:flex}
+.gd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.gd-head h2{font-family:'Gowun Dodum',sans-serif;font-size:21px;color:var(--green);white-space:nowrap}
+.gd-step{
+  display:flex;gap:13px;background:#fff;border-radius:16px;
+  padding:15px 16px;margin-bottom:11px;box-shadow:0 1px 5px rgba(120,100,70,.08);
+}
+.gd-num{
+  width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;
+  font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+}
+.gd-body{min-width:0}
+.gd-t{font-size:15px;font-weight:700;color:var(--ink)}
+.gd-tag{
+  display:inline-block;background:var(--green-soft);color:var(--green);
+  font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 8px;
+  vertical-align:2px;margin-left:4px;
+}
+.gd-d{font-size:13px;color:var(--ink);line-height:1.65;margin-top:6px}
+.gd-d b{color:var(--green)}
+.gd-note{
+  font-size:11.5px;color:var(--green);background:var(--green-soft);
+  border-radius:10px;padding:7px 10px;margin-top:9px;line-height:1.5;
+}
+.gd-extra{
+  background:var(--peach);border-radius:16px;padding:15px 16px;margin-bottom:16px;
+}
+.gd-x{font-size:13px;line-height:1.6;padding:3px 0}
+#btnGdDone{
+  background:var(--green);color:#fff;border:none;border-radius:var(--radius);
+  padding:16px;font-size:16px;font-weight:700;cursor:pointer;width:100%;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.gd-sign{
+  font-family:'Gowun Dodum',sans-serif;text-align:center;
+  color:var(--green);font-size:13px;margin-top:14px;
+}
 
 /* ───── 주간 기록 ───── */
 #weekly{
@@ -243,13 +284,56 @@ footer{flex-shrink:0;padding:10px 14px;background:var(--bg)}
   <button id="btnStart">시작하기</button>
 </div>
 
+<!-- 사용법 안내 -->
+<div id="guide">
+  <div class="gd-head">
+    <h2>🍀 이렇게 사용하세요</h2>
+    <button class="hbtn fit" id="btnGdClose">닫기</button>
+  </div>
+
+  <div class="gd-step">
+    <div class="gd-num">1</div>
+    <div class="gd-body">
+      <div class="gd-t">🩺 내 건강정보 선택 <span class="gd-tag">최초 1회</span></div>
+      <div class="gd-d">당뇨·고혈압·통풍 등 신경 쓰는 부분만 체크하세요. 여러 개 선택해도 되고, 없으면 "해당 없음"도 괜찮아요.</div>
+      <div class="gd-note">🔒 선택 내용은 내 휴대폰에만 저장되고 회사에 전송되지 않아요</div>
+    </div>
+  </div>
+
+  <div class="gd-step">
+    <div class="gd-num">2</div>
+    <div class="gd-body">
+      <div class="gd-t">📷 음식 사진 찍기</div>
+      <div class="gd-d">식사 전이나 후에 <b>바로 찍기</b> 또는 <b>앨범에서 선택</b>! 식당 메뉴, 커피, 간식까지 다 인식해요. 아침·점심·저녁·야식 시간대도 알아서 구분합니다.</div>
+    </div>
+  </div>
+
+  <div class="gd-step">
+    <div class="gd-num">3</div>
+    <div class="gd-body">
+      <div class="gd-t">💬 AI 카드 받고, 궁금하면 질문</div>
+      <div class="gd-d">칼로리, 내 건강에 미치는 영향, 더 좋은 선택까지 카드 한 장으로. 사진마다 <b>추가 질문 3번</b>을 할 수 있어요. "밥 반 공기만 먹으면?" 처럼요!</div>
+    </div>
+  </div>
+
+  <div class="gd-extra">
+    <div class="gd-t" style="margin-bottom:8px">✨ 이런 것도 있어요</div>
+    <div class="gd-x">🔥 오늘 먹은 칼로리가 위쪽 게이지에 자동으로 쌓여요</div>
+    <div class="gd-x">📅 주간 버튼에서 최근 7일 식단을 돌아볼 수 있어요</div>
+    <div class="gd-x">🗑️ 기록은 하나씩, 또는 한 번에 직접 지울 수 있어요</div>
+  </div>
+
+  <button id="btnGdDone">시작하기</button>
+  <div class="gd-sign">🌿 이티에스 임직원들의 건강을 응원합니다</div>
+</div>
+
 <!-- 주간 기록 -->
 <div id="weekly">
   <div class="wk-head">
     <h2>📅 나의 일주일 식탁</h2>
     <div style="display:flex;gap:6px">
-      <button class="hbtn" id="btnWkClear" style="color:#C05B45;border-color:#C05B45">🗑️ 삭제</button>
-      <button class="hbtn" id="btnWkClose">닫기</button>
+      <button class="hbtn fit" id="btnWkClear" style="color:#C05B45;border-color:#C05B45">🗑️ 삭제</button>
+      <button class="hbtn fit" id="btnWkClose">닫기</button>
     </div>
   </div>
   <div id="wkBody"></div>
@@ -257,13 +341,14 @@ footer{flex-shrink:0;padding:10px 14px;background:var(--bg)}
 
 <!-- 메인 -->
 <header>
-  <div class="h-left">
+  <div class="h-top">
     <img class="h-logo" alt="ETS">
     <div class="h-title">건강 한 끼 도우미<small id="myConds"></small></div>
   </div>
   <div class="h-btns">
-    <button class="hbtn" id="btnHome" title="안전포털">🏠</button>
+    <button class="hbtn" id="btnHome">🏠 포털</button>
     <button class="hbtn" id="btnWeekly">📅 주간</button>
+    <button class="hbtn" id="btnGuide">❓ 사용법</button>
     <button class="hbtn" id="btnEdit">⚙️ 수정</button>
   </div>
 </header>
@@ -338,11 +423,41 @@ function updateTodayBar(){
   g.classList.toggle("over", sum > DAILY_GOAL);
 }
 
+/* ── 사용법 안내 ── */
+const guideEl = document.getElementById("guide");
+function openGuide(mode){ /* 'onboard' | 'help' */
+  guideEl.dataset.mode = mode;
+  document.getElementById("btnGdClose").style.display = mode==="help" ? "" : "none";
+  document.getElementById("btnGdDone").textContent = mode==="onboard" ? "네, 알겠어요! 시작하기" : "닫기";
+  guideEl.classList.add("show");
+  history.pushState({overlay:"guide"}, "");
+}
+function closeGuide(){
+  guideEl.classList.remove("show");
+  if(guideEl.dataset.mode === "onboard"){
+    localStorage.setItem("ets_health_onboard", "1");
+    openSetup();
+  }
+}
+document.getElementById("btnGuide").onclick = ()=> openGuide("help");
+document.getElementById("btnGdClose").onclick = ()=>{
+  if(history.state && history.state.overlay) history.back();
+  else closeGuide();
+};
+document.getElementById("btnGdDone").onclick = ()=>{
+  if(history.state && history.state.overlay){ guideEl.dataset.closing="1"; history.back(); }
+  else closeGuide();
+};
+
 /* ── 스플래시 ── */
 setTimeout(()=>{
   document.getElementById("splash").classList.add("hide");
-  if(selected.length===0) openSetup();
-  else initChat();
+  if(selected.length===0){
+    if(!localStorage.getItem("ets_health_onboard")) openGuide("onboard");
+    else openSetup();
+  }else{
+    initChat();
+  }
   updateTodayBar();
 }, 2200);
 
@@ -395,6 +510,16 @@ document.getElementById("btnHome").onclick = ()=>{ location.href = "https://sugi
 window.addEventListener("popstate", ()=>{
   const wk = document.getElementById("weekly");
   const st = document.getElementById("setup");
+  if(guideEl.classList.contains("show")){
+    if(guideEl.dataset.mode==="onboard" && guideEl.dataset.closing!=="1"){
+      /* 온보딩 중 뒤로가기 이탈 방지 (완료 버튼으로만 진행) */
+      history.pushState({overlay:"guide"}, "");
+    }else{
+      guideEl.dataset.closing="";
+      closeGuide();
+    }
+    return;
+  }
   if(wk.classList.contains("show")){ wk.classList.remove("show"); return; }
   if(!st.classList.contains("hide")){
     if(localStorage.getItem("ets_health_conds")){
