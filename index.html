@@ -262,6 +262,7 @@ footer{flex-shrink:0;padding:10px 14px;background:var(--bg)}
     <div class="h-title">건강 한 끼 도우미<small id="myConds"></small></div>
   </div>
   <div class="h-btns">
+    <button class="hbtn" id="btnHome" title="안전포털">🏠</button>
     <button class="hbtn" id="btnWeekly">📅 주간</button>
     <button class="hbtn" id="btnEdit">⚙️ 수정</button>
   </div>
@@ -383,12 +384,32 @@ CONDS.forEach(c=>{
 });
 document.getElementById("btnStart").disabled = selected.length===0;
 
-function openSetup(){ document.getElementById("setup").classList.remove("hide"); }
+function openSetup(){
+  document.getElementById("setup").classList.remove("hide");
+  history.pushState({overlay:"setup"}, "");
+}
 document.getElementById("btnEdit").onclick = openSetup;
+document.getElementById("btnHome").onclick = ()=>{ location.href = "https://sugilyang.github.io/ets-safety/"; };
+
+/* 폰 뒤로가기: 앱 종료 대신 화면만 닫기 */
+window.addEventListener("popstate", ()=>{
+  const wk = document.getElementById("weekly");
+  const st = document.getElementById("setup");
+  if(wk.classList.contains("show")){ wk.classList.remove("show"); return; }
+  if(!st.classList.contains("hide")){
+    if(localStorage.getItem("ets_health_conds")){
+      st.classList.add("hide");
+    }else{
+      /* 최초 설정 중엔 뒤로가기로 이탈 방지 */
+      history.pushState({overlay:"setup"}, "");
+    }
+  }
+});
 
 document.getElementById("btnStart").onclick = ()=>{
   localStorage.setItem("ets_health_conds", JSON.stringify(selected));
   document.getElementById("setup").classList.add("hide");
+  if(history.state && history.state.overlay) history.back();
   initChat(true);
 };
 
@@ -396,9 +417,11 @@ document.getElementById("btnStart").onclick = ()=>{
 document.getElementById("btnWeekly").onclick = ()=>{
   renderWeekly();
   document.getElementById("weekly").classList.add("show");
+  history.pushState({overlay:"weekly"}, "");
 };
 document.getElementById("btnWkClose").onclick = ()=>{
-  document.getElementById("weekly").classList.remove("show");
+  if(history.state && history.state.overlay) history.back();
+  else document.getElementById("weekly").classList.remove("show");
 };
 document.getElementById("btnWkClear").onclick = ()=>{
   if(!loadLog().length) return;
