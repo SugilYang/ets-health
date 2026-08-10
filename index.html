@@ -681,7 +681,12 @@ async function handleFile(input){
   }
   setBusy(false);
   updateAskRow();
-  chat.scrollTop = chat.scrollHeight;
+  scrollToMsg(loading);
+}
+
+/* 답변 말풍선의 맨 위가 보이게 스크롤 */
+function scrollToMsg(m){
+  chat.scrollTop = m.offsetTop - chat.offsetTop - 6;
 }
 
 /* ── 추가 질문 ── */
@@ -710,7 +715,7 @@ async function sendAsk(){
   }
   setBusy(false);
   updateAskRow();
-  chat.scrollTop = chat.scrollHeight;
+  scrollToMsg(loading);
 }
 
 function resizeToBase64(file, maxW){
